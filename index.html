@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>San Valentín 💘</title>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  height:100vh;
+  font-family:Arial,sans-serif;
+  overflow:hidden;
+  background:radial-gradient(circle at bottom,#1b2735 0%,#090a0f 100%);
+}
+
+/* 🌌 */
+#stars{position:fixed;inset:0;z-index:0}
+
+/* ☄️ */
+.shooting-star{
+  position:fixed;
+  top:-120px;
+  width:2px;
+  height:160px;
+  background:linear-gradient(white,transparent);
+  animation:fall 1.5s linear forwards;
+  z-index:1;
+}
+@keyframes fall{to{transform:translateY(130vh);opacity:0}}
+
+/* 💌 */
+.card{
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  background:white;
+  padding:40px;
+  border-radius:25px;
+  text-align:center;
+  z-index:3;
+}
+h1{color:#ff4d6d}
+p{color:#555;font-size:18px}
+
+button{
+  padding:16px 32px;
+  border:none;
+  border-radius:40px;
+  font-size:16px;
+  cursor:pointer;
+}
+.yes{background:#ff4d6d;color:white;animation:heartbeat 1.2s infinite}
+.no{background:#ccc;margin-left:10px}
+
+@keyframes heartbeat{
+  0%{transform:scale(1)}
+  50%{transform:scale(1.15)}
+  100%{transform:scale(1)}
+}
+
+/* 🎬 */
+.final{
+  position:fixed;
+  inset:0;
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  z-index:4;
+  color:white;
+}
+.lyrics{
+  margin-top:25px;
+  font-size:26px;
+  color:#ffffff;
+  min-height:70px;
+  text-align:center;
+
+  text-shadow:
+    0 0 8px #ffffff,
+    0 0 18px #ff7eb3,
+    0 0 30px #ff4d6d,
+    0 0 45px #ff4d6d;
+
+  animation: lyricGlow 2.5s ease-in-out infinite alternate;
+}
+
+@keyframes lyricGlow{
+  from{
+    text-shadow:
+      0 0 6px #ffffff,
+      0 0 14px #ff7eb3,
+      0 0 24px #ff4d6d;
+  }
+  to{
+    text-shadow:
+      0 0 14px #ffffff,
+      0 0 28px #ff9acb,
+      0 0 50px #ff4d6d;
+  }
+}
+
+/* 📦 */
+.box{
+  margin-top:30px;
+  width:120px;
+  height:120px;
+  background:#2f80ed;
+  border-radius:20px;
+  cursor:pointer;
+  position:relative;
+}
+.box::after{
+  content:"🎁";
+  font-size:50px;
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+/* 🌹 */
+.rose{
+  position:fixed;
+  font-size:22px;
+  pointer-events:none;
+  z-index:6;
+  transition:all 4s cubic-bezier(.2,.8,.2,1);
+}
+
+/* 📸 */
+.floating-photo{
+  position:fixed;
+  width:150px;
+  height:190px;
+  object-fit:cover;
+  border-radius:20px;
+  box-shadow:0 15px 40px rgba(0,0,0,.6);
+  opacity:0;
+  z-index:7;
+  animation:photoFade 3s ease forwards;
+}
+@keyframes photoFade{
+  0%{opacity:0;transform:scale(.8)}
+  20%{opacity:1}
+  80%{opacity:1}
+  100%{opacity:0;transform:scale(.9)}
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="stars"></canvas>
+
+<div class="card">
+  <h1>💖 Hola, amor 💖</h1>
+  <p>¿Quieres ser mi San Valentín?</p>
+  <button class="yes" onclick="accept()">sí 💘</button>
+  <button class="no" id="noBtn" onclick="killNo()">no</button>
+</div>
+
+<div class="final" id="final">
+  <h1>💘 La pasaremos increible te amo, gracias por confiar en mi, amarme y apoyarme,
+ espero pasar una gran parte de mi vida a tu lado hasta poderte regalar mi apellido en
+la forma de un anillo de papel :) 💘</h1>
+  <div id="lyrics" class="lyrics"></div>
+  <div class="box" onclick="openBox(this)"></div>
+</div>
+
+<audio id="song" src="cancion.mp3"></audio>
+
+<script>
+/* 🌌 */
+const canvas=document.getElementById("stars");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+let stars=[...Array(250)].map(()=>({
+  x:Math.random()*canvas.width,
+  y:Math.random()*canvas.height,
+  r:Math.random()*1.5,
+  s:Math.random()*0.6+.2
+}));
+function drawStars(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle="white";
+  stars.forEach(st=>{
+    ctx.beginPath();
+    ctx.arc(st.x,st.y,st.r,0,Math.PI*2);
+    ctx.fill();
+    st.y+=st.s;
+    if(st.y>canvas.height)st.y=0;
+  });
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+/* ☄️ */
+setInterval(()=>{
+  const s=document.createElement("div");
+  s.className="shooting-star";
+  s.style.left=Math.random()*100+"vw";
+  document.body.appendChild(s);
+  setTimeout(()=>s.remove(),1500);
+},2800);
+
+/* ❌ */
+let noClicks=0;
+function killNo(){
+  const b=document.getElementById("noBtn");
+  noClicks++;
+  b.style.opacity=1-noClicks*0.25;
+  b.style.transform=`scale(${1-noClicks*0.25})`;
+  if(noClicks>=4)b.remove();
+}
+
+/* 🎵 */
+const song=document.getElementById("song");
+function accept(){
+  song.currentTime=0;
+  song.volume=1;
+  song.play();
+  document.querySelector(".card").style.display="none";
+  document.getElementById("final").style.display="flex";
+  confetti({particleCount:300,spread:120});
+}
+
+/* 🎶 */
+const lyricsData=[
+  {t:21,txt:"Igual y dreno todas mis bancarias"},
+  {t:26,txt:"Y me quedo un par de meses sin comer"},
+  {t:31,txt:"Y nos compro esa mansión en Las Canarias"},
+  {t:36,txt:"Con el muro de cristal y de Monet"},
+  {t:41,txt:"Igual y te regalo mi apellido"},
+  {t:46,txt:"En la forma de un anillo de papel"}
+];
+let idx=0;
+song.addEventListener("timeupdate",()=>{
+  if(idx<lyricsData.length && song.currentTime>=lyricsData[idx].t){
+    lyrics.innerText=lyricsData[idx].txt;
+    idx++;
+  }
+});
+
+/* 🌹 CORAZONES */
+let heartCenters=[];
+function createHeart(cx,cy,scale,roses=20){
+  heartCenters.push({x:cx,y:cy});
+  for(let i=0;i<roses;i++){
+    const t=2*Math.PI*i/roses;
+    const x=scale*16*Math.pow(Math.sin(t),3);
+    const y=-scale*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
+    const r=document.createElement("div");
+    r.className="rose";
+    r.textContent="🌹";
+    r.style.left=innerWidth/2+"px";
+    r.style.top=innerHeight-120+"px";
+    document.body.appendChild(r);
+    setTimeout(()=>{
+      r.style.left=cx+x+"px";
+      r.style.top=cy+y+"px";
+    },80);
+  }
+}
+
+/* 📦 */
+function openBox(box){
+  box.style.display="none";
+  const w=innerWidth,h=innerHeight;
+
+  const hearts=[
+    [w/2,h*0.12,6],[w*0.25,h*0.18,4],[w*0.75,h*0.18,4],
+    [w*0.35,h*0.32,3],[w*0.65,h*0.32,3],
+    [w/2,h*0.78,5],[w*0.25,h*0.72,4],[w*0.75,h*0.72,4],
+    [w*0.35,h*0.6,3],[w*0.65,h*0.6,3]
+  ];
+  hearts.forEach(hh=>createHeart(...hh));
+
+  /* 📸 FOTOS EN CADA CORAZÓN */
+  let photoIndex=0;
+  const interval=setInterval(()=>{
+    if(photoIndex>=heartCenters.length || photoIndex>=10){
+      clearInterval(interval);
+      return;
+    }
+    const c=heartCenters[photoIndex];
+    const img=document.createElement("img");
+    img.src=`foto${photoIndex+1}.jpg`;
+    img.className="floating-photo";
+    img.style.left=(c.x-75)+"px";
+    img.style.top=(c.y-95)+"px";
+    document.body.appendChild(img);
+    setTimeout(()=>img.remove(),3000);
+    photoIndex++;
+  },3000);
+}
+</script>
+
+</body>
+</html>
